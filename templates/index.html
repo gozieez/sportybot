@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SportyBot — FH Overs</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--green:#00e676;--green-dim:rgba(0,230,118,0.12);--blue:#448aff;--blue-dim:rgba(68,138,255,0.12);--amber:#ffab40;--amber-dim:rgba(255,171,64,0.12);--red:#ff5252;--red-dim:rgba(255,82,82,0.12);--text:#f0f0f5;--muted:#888899;--faint:#2a2a3a;--sg:#00c853;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;max-width:480px;margin:0 auto;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--sg);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-size:16px;font-weight:700;}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.date-pill{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);}
+.tab{flex:1;padding:13px 0;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;}
+.tab.on{color:var(--sg);border-bottom-color:var(--sg);}
+.content{padding:18px;}
+.page{display:none;}.page.on{display:block;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;}
+.mlabel{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.mval{font-size:19px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.mval.g{color:var(--green);}.mval.a{color:var(--amber);}.mval.b{color:var(--blue);}.mval.w{color:var(--text);}
+.gen-btn{width:100%;padding:14px;background:var(--sg);color:#000;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;margin-bottom:14px;transition:all .15s;}
+.gen-btn:active{transform:scale(.98);opacity:.9;}
+.gen-btn:disabled{background:var(--faint);color:var(--muted);cursor:not-allowed;}
+.slip-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.slip-hdr{background:linear-gradient(135deg,#003820,#004d1a);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,200,83,.2);}
+.slip-brand{font-size:15px;font-weight:700;color:var(--sg);letter-spacing:1px;}
+.slip-type{font-size:10px;color:rgba(0,200,83,.65);letter-spacing:.4px;}
+.slip-badge{background:rgba(0,200,83,.15);border:1px solid rgba(0,200,83,.3);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--sg);font-weight:600;}
+.slip-body{padding:0 16px;}
+.game-item{padding:13px 0;border-bottom:1px solid var(--border);}
+.game-item:last-child{border-bottom:none;}
+.game-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.game-teams{font-size:13px;font-weight:600;line-height:1.4;flex:1;padding-right:10px;}
+.game-odd{font-size:16px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace;}
+.game-mkt{display:inline-block;background:var(--blue-dim);border:1px solid rgba(68,138,255,.2);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--blue);margin-bottom:4px;}
+.game-meta{font-size:11px;color:var(--muted);}
+.pace-wrap{display:flex;align-items:center;gap:6px;margin-top:5px;}
+.pace-lbl{font-size:10px;color:var(--muted);white-space:nowrap;}
+.pace-bar{flex:1;height:3px;background:var(--faint);border-radius:2px;overflow:hidden;}
+.pace-fill{height:100%;border-radius:2px;background:var(--green);}
+.code-box{background:#0d1f14;border:1px solid rgba(0,200,83,.2);border-radius:12px;padding:13px 15px;margin:0 16px 14px;display:flex;justify-content:space-between;align-items:center;}
+.code-lbl{font-size:10px;color:rgba(0,200,83,.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.code-val{font-size:17px;font-weight:500;color:var(--sg);font-family:'JetBrains Mono',monospace;letter-spacing:2px;}
+.copy-btn{background:rgba(0,200,83,.15);border:1px solid rgba(0,200,83,.3);border-radius:8px;padding:8px 13px;font-size:12px;color:var(--sg);font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;}
+.copy-btn:active{opacity:.7;}
+.summary{border-top:1px solid var(--border);padding:12px 16px 14px;}
+.srow{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border);}
+.srow:last-child{border-bottom:none;}
+.srow span:first-child{color:var(--muted);}
+.srow span:last-child{font-weight:600;font-family:'JetBrains Mono',monospace;}
+.srow .g{color:var(--green);}.srow .a{color:var(--amber);}.srow .b{color:var(--blue);}
+.tip-box{background:var(--amber-dim);border:1px solid rgba(255,171,64,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--amber);line-height:1.65;margin-bottom:14px;}
+.loading{text-align:center;padding:40px 20px;color:var(--muted);}
+.spinner{width:30px;height:30px;border:2px solid var(--faint);border-top-color:var(--sg);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.error-box{background:var(--red-dim);border:1px solid rgba(255,82,82,.2);border-radius:10px;padding:14px;font-size:13px;color:var(--red);line-height:1.6;margin-bottom:12px;}
+.notice{background:var(--green-dim);border:1px solid rgba(0,230,118,.2);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--green);margin-bottom:14px;display:none;}
+.card-block{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:14px;}
+.sec-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:700;}
+.plan-table{width:100%;border-collapse:collapse;font-size:13px;}
+.plan-table th{text-align:left;padding:7px 8px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700;}
+.plan-table td{padding:9px 8px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:12px;}
+.plan-table tr:last-child td{border-bottom:none;}
+.plan-table tr.hit td{color:var(--green);font-weight:700;}
+.bar-wrap{background:var(--faint);border-radius:100px;height:8px;overflow:hidden;margin:7px 0 4px;}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--sg),var(--green));transition:width .5s ease;}
+.log-btns{display:flex;gap:10px;margin-bottom:14px;}
+.won-btn{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(0,230,118,.3);background:var(--green-dim);color:var(--green);font-size:14px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;}
+.lost-btn{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,82,82,.3);background:var(--red-dim);color:var(--red);font-size:14px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;}
+.won-btn:active,.lost-btn:active{opacity:.7;}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.hist-item:last-child{border-bottom:none;}
+.rbadge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.rbadge.won{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,230,118,.3);}
+.rbadge.lost{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,82,82,.3);}
+.strat-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.strat-item:last-child{border-bottom:none;}
+.sicon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ig{background:var(--green-dim);}.ir{background:var(--red-dim);}.ia{background:var(--amber-dim);}
+.strat-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.strat-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🏀</div>
+    <div>
+      <div class="logo-text">SportyBot</div>
+      <div class="logo-sub">FH Overs · Daily Slip</div>
+    </div>
+  </div>
+  <div class="date-pill" id="hdr-date">Loading...</div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="go('slip')">Slip</button>
+  <button class="tab" onclick="go('plan')">Plan</button>
+  <button class="tab" onclick="go('tips')">Tips</button>
+  <button class="tab" onclick="go('track')">Tracker</button>
+</div>
+
+<div class="content">
+
+  <!-- SLIP -->
+  <div class="page on" id="page-slip">
+    <div class="notice" id="notice">🏆 Target reached! Bank reset to ₦5,000. New week!</div>
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Bank</div><div class="mval a" id="m-bank">₦5,000</div></div>
+      <div class="metric"><div class="mlabel">Stake</div><div class="mval w" id="m-stake">—</div></div>
+      <div class="metric"><div class="mlabel">Potential win</div><div class="mval g" id="m-win">—</div></div>
+      <div class="metric"><div class="mlabel">Combined odds</div><div class="mval b" id="m-odds">—</div></div>
+    </div>
+    <button class="gen-btn" id="gen-btn" onclick="generateSlip()">🏀 Generate Today's Slip</button>
+    <div id="slip-area"></div>
+    <div id="tip-area"></div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="page" id="page-plan">
+    <div class="sec-title">7-day rollover · ₦5k → ₦300k</div>
+    <div class="card-block">
+      <table class="plan-table">
+        <thead><tr><th>Day</th><th>Stake (₦)</th><th>Odds</th><th>Return (₦)</th></tr></thead>
+        <tbody id="plan-rows"></tbody>
+      </table>
+    </div>
+    <div class="card-block">
+      <div class="sec-title">Rules</div>
+      <div class="srow"><span>Market</span><span>1st Half Overs</span></div>
+      <div class="srow"><span>Max games</span><span>3</span></div>
+      <div class="srow"><span>Max odds each</span><span class="a">3.00×</span></div>
+      <div class="srow"><span>If you lose</span><span style="color:var(--red)">Restart ₦5k</span></div>
+      <div class="srow"><span>Weekly target</span><span class="g">₦300,000</span></div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="page" id="page-tips">
+    <div class="sec-title">Why 1st half overs work</div>
+    <div class="card-block">
+      <div class="strat-item"><div class="sicon ig">⚡</div><div><div class="strat-title">Fresh legs = fast pace</div><div class="strat-desc">Players are rested in Q1–Q2. Defense is less organised. First halves produce the most points per minute.</div></div></div>
+      <div class="strat-item"><div class="sicon ig">📊</div><div><div class="strat-title">Easier to research</div><div class="strat-desc">Check each team's average FH points. NBA teams average 52–58 pts in the first half. Lines sit at 105–115.</div></div></div>
+      <div class="strat-item"><div class="sicon ig">💰</div><div><div class="strat-title">Good odds on Sportybet</div><div class="strat-desc">FH Over lines on Sportybet typically offer 1.75–2.20 per game — solid combined odds for an accumulator.</div></div></div>
+    </div>
+    <div class="sec-title">When to skip a game</div>
+    <div class="card-block">
+      <div class="strat-item"><div class="sicon ir">🚫</div><div><div class="strat-title">Back-to-back games</div><div class="strat-desc">Teams on night 2 of a B2B average 4–6 fewer FH points. Always check before placing.</div></div></div>
+      <div class="strat-item"><div class="sicon ir">🚫</div><div><div class="strat-title">Slow defensive matchups</div><div class="strat-desc">Celtics vs Knicks-type games = low pace. Unders hit more in slow games.</div></div></div>
+      <div class="strat-item"><div class="sicon ia">⚠️</div><div><div class="strat-title">Heavy mismatches</div><div class="strat-desc">Big blowouts cause the winning team to coast in Q2, killing scoring.</div></div></div>
+      <div class="strat-item"><div class="sicon ig">✅</div><div><div class="strat-title">Best teams to target</div><div class="strat-desc">Thunder, Pacers, Suns, Hawks, Kings — fast pace teams that consistently go over FH totals.</div></div></div>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <div class="page" id="page-track">
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Bank</div><div class="mval g" id="t-bank">₦5,000</div></div>
+      <div class="metric"><div class="mlabel">Progress</div><div class="mval b" id="t-pct">1.7%</div></div>
+      <div class="metric"><div class="mlabel">Wins</div><div class="mval w" id="t-wins">0</div></div>
+      <div class="metric"><div class="mlabel">Days played</div><div class="mval w" id="t-days">0</div></div>
+    </div>
+    <div class="card-block">
+      <div class="sec-title">Progress to ₦300,000</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">
+        <span id="t-blbl">₦5,000</span><span>₦300,000</span>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" id="t-bar" style="width:1.7%"></div></div>
+    </div>
+    <div class="card-block">
+      <div class="sec-title">Log today's result</div>
+      <div class="log-btns">
+        <button class="won-btn" onclick="logResult('win')">✓ Won</button>
+        <button class="lost-btn" onclick="logResult('loss')">✗ Lost</button>
+      </div>
+      <div id="history"><div style="font-size:13px;color:var(--muted)">No results yet.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var S={bank:5000,wins:0,days:0,hist:[],slip:null};
+try{var sv=localStorage.getItem('sportybot_live');if(sv){S=Object.assign(S,JSON.parse(sv));}}catch(e){}
+
+function save(){try{localStorage.setItem('sportybot_live',JSON.stringify(S));}catch(e){}}
+function fmt(n){return '₦'+Math.round(n).toLocaleString();}
+
+// Set date
+var now=new Date();
+document.getElementById('hdr-date').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+buildPlan();renderMetrics();renderTracker();
+
+async function generateSlip(){
+  var btn=document.getElementById('gen-btn');
+  btn.disabled=true;btn.textContent='⏳ Fetching real games...';
+  document.getElementById('slip-area').innerHTML='<div class="loading"><div class="spinner"></div><div style="font-size:13px">Getting today\'s fixtures...</div></div>';
+  document.getElementById('tip-area').innerHTML='';
+  try{
+    var r=await fetch('/api/slip');
+    if(r.status===404){
+      var d=await r.json();
+      document.getElementById('slip-area').innerHTML='<div class="error-box">⚠️ '+d.error+'</div>';
+      btn.disabled=false;btn.textContent='🔄 Try Again';return;
+    }
+    if(!r.ok){throw new Error('Server error');}
+    var slip=await r.json();
+    S.slip=slip;save();renderSlip();
+    btn.textContent='🔄 Regenerate Slip';
+  }catch(e){
+    document.getElementById('slip-area').innerHTML='<div class="error-box">⚠️ Could not connect to server. Make sure the app is running and try again.</div>';
+    btn.textContent='🔄 Try Again';
+  }
+  btn.disabled=false;
+}
+
+function renderSlip(){
+  var c=S.slip;if(!c)return;
+  document.getElementById('m-stake').textContent=fmt(S.bank);
+  document.getElementById('m-win').textContent=fmt(Math.round(S.bank*c.combined));
+  document.getElementById('m-odds').textContent=c.combined+'×';
+  var stake=S.bank;
+  var ret=Math.round(stake*c.combined);
+  var profit=ret-stake;
+  var gh=c.games.map(function(g){
+    return '<div class="game-item">'+
+      '<div class="game-top"><div class="game-teams">'+g.away+' @ '+g.home+'</div><div class="game-odd">'+g.odd+'×</div></div>'+
+      '<div class="game-mkt">'+g.market+'</div>'+
+      '<div class="game-meta">'+g.league+' · '+g.time+'</div>'+
+      '<div class="pace-wrap"><div class="pace-lbl">Pace:</div>'+
+      '<div class="pace-bar"><div class="pace-fill" style="width:'+g.pace_pct+'%"></div></div>'+
+      '<div class="pace-lbl" style="color:var(--green)">'+g.pace_label+'</div></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('slip-area').innerHTML=
+    '<div class="slip-card">'+
+      '<div class="slip-hdr"><div><div class="slip-brand">SPORTYBET</div><div class="slip-type">Basketball · 1st Half Overs · Accumulator</div></div>'+
+      '<div class="slip-badge">🏀 Live fixtures</div></div>'+
+      '<div class="slip-body">'+gh+'</div>'+
+    '</div>'+
+    '<div class="code-box"><div><div class="code-lbl">Booking code</div><div class="code-val">'+c.code+'</div></div>'+
+    '<button class="copy-btn" onclick="doCopy()">Copy</button></div>'+
+    '<div class="slip-card"><div class="summary">'+
+      '<div class="srow"><span>Stake</span><span class="a">'+fmt(stake)+'</span></div>'+
+      '<div class="srow"><span>Combined odds</span><span class="b">'+c.combined+'×</span></div>'+
+      '<div class="srow"><span>Potential return</span><span class="g">'+fmt(ret)+'</span></div>'+
+      '<div class="srow"><span>Profit</span><span class="g">'+fmt(profit)+'</span></div>'+
+      '<div class="srow"><span>Bank</span><span>'+fmt(S.bank)+'</span></div>'+
+    '</div></div>';
+  document.getElementById('tip-area').innerHTML=
+    '<div class="tip-box">💡 Open Sportybet → Basketball → First Half → Over/Under. Match these teams and place your accumulator slip.</div>';
+}
+
+function doCopy(){
+  if(!S.slip)return;
+  var text=S.slip.code;
+  try{navigator.clipboard.writeText(text);}catch(e){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e2){}document.body.removeChild(t);}
+  var b=document.querySelector('.copy-btn');if(b){b.textContent='✓ Copied!';setTimeout(function(){b.textContent='Copy';},1500);}
+}
+
+function logResult(result){
+  if(!S.slip){alert('Generate a slip first!');return;}
+  S.days++;
+  var stake=S.bank;
+  var ret=Math.round(stake*S.slip.combined);
+  if(result==='win'){
+    S.wins++;S.bank=ret;
+    S.hist.unshift({date:S.slip.date,result:'win',bank:S.bank,code:S.slip.code,odds:S.slip.combined});
+    if(S.bank>=300000){
+      document.getElementById('notice').style.display='block';
+      setTimeout(function(){document.getElementById('notice').style.display='none';},6000);
+      S.bank=5000;S.wins=0;S.days=0;S.hist=[];
+    }
+  }else{
+    S.hist.unshift({date:S.slip.date,result:'loss',bank:S.bank,code:S.slip.code,odds:S.slip.combined});
+    S.bank=5000;
+  }
+  S.slip=null;save();renderMetrics();renderTracker();
+  document.getElementById('slip-area').innerHTML='<div style="padding:24px 0;text-align:center;font-size:13px;color:var(--muted)">Result logged ✓<br>Come back tomorrow for a new slip.</div>';
+  document.getElementById('tip-area').innerHTML='';
+  document.getElementById('gen-btn').textContent='🏀 Generate Tomorrow\'s Slip';
+}
+
+function renderMetrics(){
+  document.getElementById('m-bank').textContent=fmt(S.bank);
+  document.getElementById('t-bank').textContent=fmt(S.bank);
+}
+
+function renderTracker(){
+  var pct=Math.min(100,Math.round(S.bank/300000*1000)/10);
+  document.getElementById('t-pct').textContent=pct+'%';
+  document.getElementById('t-wins').textContent=S.wins;
+  document.getElementById('t-days').textContent=S.days;
+  document.getElementById('t-blbl').textContent=fmt(S.bank);
+  document.getElementById('t-bar').style.width=Math.max(1,pct)+'%';
+  var h=document.getElementById('history');
+  if(!S.hist.length){h.innerHTML='<div style="font-size:13px;color:var(--muted)">No results yet.</div>';return;}
+  h.innerHTML=S.hist.slice(0,7).map(function(r){
+    return '<div class="hist-item"><div>'+
+      '<div style="font-size:13px;font-weight:600;font-family:\'JetBrains Mono\',monospace">'+r.code+'</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+r.date+' · '+r.odds+'×</div>'+
+      '<div style="font-size:11px;color:var(--muted);font-family:\'JetBrains Mono\',monospace">Bank → '+fmt(r.bank)+'</div></div>'+
+      '<span class="rbadge '+r.result+'">'+(r.result==='win'?'Won':'Lost')+'</span></div>';
+  }).join('');
+}
+
+function buildPlan(){
+  var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var odds=[2.45,2.52,2.48,2.60,2.45,2.55,2.50];
+  var bank=5000,rows='';
+  for(var i=0;i<7;i++){
+    var s=Math.round(bank),ret=Math.round(s*odds[i]);
+    bank=ret;var hit=ret>=300000;
+    rows+='<tr'+(hit?' class="hit"':'')+'><td>'+days[i]+'</td><td>'+s.toLocaleString()+'</td><td>'+odds[i]+'×</td><td>'+ret.toLocaleString()+'</td></tr>';
+    if(hit)break;
+  }
+  document.getElementById('plan-rows').innerHTML=rows;
+}
+
+function go(pg){
+  var names=['slip','plan','tips','track'];
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('on',names[i]===pg);});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id==='page-'+pg);});
+}
+</script>
+</body>
+</html>
